@@ -44,3 +44,23 @@ Example:
 ```
 
 The database credentials in `.env.example` and `docker-compose.yml` are for local development only. Set strong secrets for deployed environments.
+
+## Azure Service Bus learning example
+
+This example sends a message to a queue and consumes it in the background. It is disabled by default, so the API can run without Azure credentials.
+
+1. Create an Azure Service Bus namespace and a queue named `learning-messages`.
+2. In `.env`, set `SERVICE_BUS_ENABLED=true` and set `SERVICE_BUS_CONNECTION_STRING` to a connection string with Send and Listen permissions. Keep this secret out of source control.
+3. Start the API. Its logs should show that it is listening to the queue.
+4. Send a message:
+
+```http
+POST /api/service-bus/messages
+Content-Type: application/json
+
+{"message":"Hello from NestJS"}
+```
+
+The endpoint returns `202 Accepted` after the message is sent. The background receiver logs the message and completes it. Invalid message bodies are sent to the queue's dead-letter subqueue. When Service Bus is disabled, this endpoint returns `503 Service Unavailable`.
+
+The endpoint is for learning only; it is not an authenticated production messaging API.
